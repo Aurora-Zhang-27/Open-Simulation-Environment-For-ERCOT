@@ -31,3 +31,26 @@ walk_forward:
     high_quantile: 0.75
     window_days: 30
     min_window_days: 7
+  # Item chosen on the development window only (see docs/report.md):
+  # the DA-anchored forecast with a $5/MWh planning hurdle
+  da_anchored:
+    hurdle_usd_per_mwh: 5.0
+  # Model choices were made on the first window only; the second is held out.
+  windows:
+    development: ["2025-12-19", "2026-03-18"]
+    held_out: ["2026-03-19", "2026-11-30"]
+  comparisons:                    # paired day-by-day differences, candidate minus reference
+    - ["Forecast + MPC (DA-anchored)", "MPC on DA prices"]
+    - ["Forecast + MPC (learned forecast)", "Forecast + MPC (persistence)"]
+
+# Energy + ECRS co-optimisation and risk-constrained bidding
+# (python scripts/run_full_year.py --cooptimized)
+cooptimized:
+  duration_hours: 1.0
+  replan_every: 4                 # re-solve the MILP every hour
+  risk:
+    window_days: 30               # scenarios: hourly spreads of the last 30 settled days
+    alpha: 0.05
+    cvar_limit_usd: 5000          # headline limit, fixed in advance: about one average day's revenue
+    frontier_usd: [0, 2500, 5000, 10000, 25000, null]
+  stress_days: ["2026-01-24", "2026-01-25", "2026-01-26", "2026-01-27"]

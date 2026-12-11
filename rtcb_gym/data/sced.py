@@ -330,3 +330,17 @@ def day_ahead_ecrs_prices(raw: pd.DataFrame) -> pd.Series:
     if df["ts"].duplicated().any():
         raise ValueError("day-ahead ECRS prices: one hour with two different prices")
     return pd.Series(df["v"].to_numpy(), index=pd.DatetimeIndex(df["ts"]), name="da_ecrs_mcpc")
+
+
+def ecrs_fifteen_minute(mcpc_raw: pd.DataFrame, start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
+    """Real-time ECRS price per 15-minute interval: the mean of its three
+    time-weighted five-minute values, NaN unless all three are published
+    prices in effect (status ok, rerun or carried)."""
+    mcpc, _ = sced_series(mcpc_raw, "mcpc")
+    g = five_minute_grid(mcpc, start_utc, end_utc)
+    value = g["value"].where(g["status"].isin(OBSERVED_STATUSES))
+    by = g["interval_start_utc"].dt.floor("15min")
+    counts = value.groupby(by).count()
+    out = value.groupby(by).mean().where(counts == 3)
+    out.index = pd.DatetimeIndex(out.index).as_unit("ns")
+    return out.rename("ecrs_mcpc_15min")

@@ -21,6 +21,7 @@ Its two parameters are fitted on the training split only
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
@@ -57,8 +58,16 @@ class ForecastMPC(Policy):
         dt_hours: float = 0.25,
         forecaster: Forecaster = persistence_24h,
         max_horizon: int = LAG_24H,
+        hurdle_usd_per_mwh: float = 0.0,
     ) -> None:
+        if hurdle_usd_per_mwh < 0:
+            raise ValueError("hurdle_usd_per_mwh must be >= 0")
         self.params = params
+        # Planning only: an extra cost per MWh charged or discharged, so the
+        # plan moves only when the forecast gain clears it. Revenue is still
+        # settled at the true wear cost.
+        self.hurdle = float(hurdle_usd_per_mwh)
+        self.plan_params = replace(params, degradation_cost_usd_per_mwh=params.degradation_cost_usd_per_mwh + self.hurdle)
         self.layout = obs_layout
         self.dt_hours = dt_hours
         self.forecaster = forecaster
@@ -80,7 +89,7 @@ class ForecastMPC(Policy):
         # If the horizon stops before the episode ends, only require the SoC
         # from which the end target is still reachable.
         end_min = terminal_floor(self.params, steps_left - horizon, self.dt_hours)
-        plan = solve_dispatch(forecast, self.params, soc, self.dt_hours, soc_end_min=end_min)
+        plan = solve_dispatch(forecast, self.plan_params, soc, self.dt_hours, soc_end_min=end_min)
         a = plan.power_mw[0] / self.params.power_mw
         return np.array([min(max(a, -1.0), 1.0)])
 

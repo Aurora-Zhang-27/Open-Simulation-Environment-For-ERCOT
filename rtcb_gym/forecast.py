@@ -58,6 +58,8 @@ def _series(x: pd.DataFrame | pd.Series) -> pd.Series:
 class WalkForwardForecaster:
     """Holds the full price history; only ever *uses* what a cutoff allows."""
 
+    features = FEATURES
+
     rt: pd.DataFrame | pd.Series
     da: pd.DataFrame | pd.Series
     tz: str = ERCOT_TZ
@@ -65,7 +67,10 @@ class WalkForwardForecaster:
     ridge: float = 1e-3
     clip_quantiles: tuple[float, float] = (0.005, 0.995)
     decision_stride: int = 4  # training decision times: every hour
+    robust: bool = False  # Huber loss instead of least squares
+    clip_features: bool = False  # clip features to their training 1% .. 99% range
     coef: dict[tuple[int, int], np.ndarray] = field(default_factory=dict, init=False)
+    feature_bounds: tuple[np.ndarray, np.ndarray] | None = field(default=None, init=False)
     fitted_until: pd.Timestamp | None = field(default=None, init=False)
     n_train_days: int = field(default=0, init=False)
 
@@ -143,11 +148,14 @@ class WalkForwardForecaster:
                 continue
             # a training row may use any value that was known at *its* decision time
             rows.append(self._features(i, usable, self._ns[i]))
-            targets.append(self._rt[i + usable])
+            targets.append(self._target(i, usable))
             bands.append(usable)
         x, y, hz = np.vstack(rows), np.concatenate(targets), np.concatenate(bands)
         lo, hi = np.nanquantile(y, self.clip_quantiles)
         y = np.clip(y, lo, hi)
+        if self.clip_features:
+            self.feature_bounds = (np.nanquantile(x, 0.01, axis=0), np.nanquantile(x, 0.99, axis=0))
+            x = np.clip(x, *self.feature_bounds)
         coef = {}
         for band in BANDS:
             sel = (hz >= band[0]) & (hz < band[1]) & np.isfinite(y)
@@ -157,8 +165,19 @@ class WalkForwardForecaster:
             xb = np.where(np.isnan(xb), means, xb)
             scale = np.where(xb[:, 1:].std(axis=0) > 0, xb[:, 1:].std(axis=0), 1.0)
             xs = np.column_stack([xb[:, :1], (xb[:, 1:] - means[1:]) / scale])
-            a = xs.T @ xs + self.ridge * len(yb) * np.diag([0.0] + [1.0] * (xs.shape[1] - 1))
-            beta = np.linalg.solve(a, xs.T @ yb)
+            penalty = self.ridge * len(yb) * np.diag([0.0] + [1.0] * (xs.shape[1] - 1))
+            beta = np.linalg.solve(xs.T @ xs + penalty, xs.T @ yb)
+            if self.robust:  # Huber loss by iteratively reweighted least squares
+                for _ in range(20):
+                    r = yb - xs @ beta
+                    delta = 1.345 * max(np.median(np.abs(r - np.median(r))) / 0.6745, 1e-6)
+                    w = np.minimum(1.0, delta / np.maximum(np.abs(r), 1e-12))
+                    xw = xs * w[:, None]
+                    new = np.linalg.solve(xw.T @ xs + penalty, xw.T @ yb)
+                    if np.max(np.abs(new - beta)) < 1e-8:
+                        beta = new
+                        break
+                    beta = new
             coef[band] = np.concatenate([[beta[0] - (beta[1:] * means[1:] / scale).sum()], beta[1:] / scale, means])
         self.coef = coef
         self.fitted_until = pd.Timestamp(cutoff)
@@ -175,19 +194,78 @@ class WalkForwardForecaster:
         i = self._index(t)
         h = np.arange(horizon)
         x = self._features(i, h, self._ns[i])
+        if self.feature_bounds is not None:
+            x = np.where(np.isnan(x), x, np.clip(x, *self.feature_bounds))
         out = np.empty(horizon)
+        n = len(self.features)
         for band, c in self.coef.items():
             sel = (h >= band[0]) & (h < band[1])
             if sel.any():
-                n = len(FEATURES)
                 beta, means = c[:n], c[n:]
                 xb = np.where(np.isnan(x[sel]), means, x[sel])
                 out[sel] = xb @ beta
-        return out
+        return self._inverse(i, h, out)
+
+    def _target(self, i: int, horizons: np.ndarray) -> np.ndarray:
+        """What the model is fitted to: the real-time price (subclasses: a transform)."""
+        return self._rt[i + horizons]
+
+    def _inverse(self, i: int, horizons: np.ndarray, pred: np.ndarray) -> np.ndarray:
+        return pred
 
     def coefficients(self) -> dict[str, dict[str, float]]:
-        n = len(FEATURES)
-        return {f"h{lo}-{hi - 1}": dict(zip(FEATURES, map(float, c[:n]))) for (lo, hi), c in self.coef.items()}
+        n = len(self.features)
+        return {f"h{lo}-{hi - 1}": dict(zip(self.features, map(float, c[:n]))) for (lo, hi), c in self.coef.items()}
+
+
+SPREAD_FEATURES = ("intercept", "spread_last", "spread_1h")
+
+
+class DAAnchoredForecaster(WalkForwardForecaster):
+    """The published day-ahead price plus the current real-time minus
+    day-ahead spread, decaying with the horizon.
+
+    For each horizon band it fits, with a Huber loss (a few scarcity spikes
+    do not set the coefficients):
+
+        RT(k) - DA(k) = a + b * spread of the newest interval + c * spread of the last hour
+
+    so the forecast is the day-ahead price where the spread has faded, and
+    follows real time where it has not. Same walk-forward rules as the
+    parent: anything not settled or published by the decision time is
+    unknown. Chosen among five spread designs on the development window
+    2025-12-19 .. 2026-03-18 only (docs/report.md).
+    """
+
+    features = SPREAD_FEATURES
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        self.robust = True
+
+    def _features(self, i: int, horizons: np.ndarray, cutoff_ns: int) -> np.ndarray:
+        base = super()._features(i, horizons, cutoff_ns)  # intercept, da, lag_1d, lag_7d, last, last_1h, spread
+        if i >= 4:
+            hour = np.arange(i - 4, i)
+            da_hour = np.where(self._da_public[hour] <= cutoff_ns, self._da[hour], np.nan)
+            spread_1h = base[0, 5] - np.nanmean(da_hour) if np.isfinite(da_hour).any() else np.nan
+        else:
+            spread_1h = np.nan
+        n = len(horizons)
+        return np.column_stack([base[:, 0], base[:, 6], np.full(n, spread_1h)])
+
+    def _target(self, i: int, horizons: np.ndarray) -> np.ndarray:
+        k = i + horizons
+        published = self._da_public[k] <= self._ns[i]
+        return np.where(published, self._rt[k] - self._da[k], np.nan)
+
+    def _inverse(self, i: int, horizons: np.ndarray, pred: np.ndarray) -> np.ndarray:
+        k = i + horizons
+        da_k = np.where(self._da_public[k] <= self._ns[i], self._da[k], np.nan)
+        out = da_k + pred
+        # a target whose day-ahead price is not published yet: yesterday's price
+        fallback = self._rt[k - DAY]
+        return np.where(np.isfinite(out), out, fallback)
 
 
 class LearnedForecastMPC(ForecastMPC):
@@ -199,8 +277,9 @@ class LearnedForecastMPC(ForecastMPC):
     name = "Forecast + MPC (learned forecast)"
 
     def __init__(self, forecaster: WalkForwardForecaster, params: BatteryParams, obs_layout: dict[str, slice],
-                 dt_hours: float = 0.25, refit_days: int = 30, min_days: int = 14) -> None:
-        super().__init__(params, obs_layout, dt_hours)
+                 dt_hours: float = 0.25, refit_days: int = 30, min_days: int = 14,
+                 hurdle_usd_per_mwh: float = 0.0) -> None:
+        super().__init__(params, obs_layout, dt_hours, hurdle_usd_per_mwh=hurdle_usd_per_mwh)
         if abs(dt_hours - 0.25) > 1e-9:
             raise ValueError("the learned forecast is for 15-minute intervals")
         self.model = forecaster

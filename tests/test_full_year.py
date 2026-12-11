@@ -107,3 +107,77 @@ def test_year_runner_and_report_on_synthetic_prices():
     assert combo["da_revenue_usd"] == pytest.approx(rows["DA schedule, delivered"]["da_revenue_usd"])
     for table in (strategy_table(out["rows"]), month_table(out["rows"]), accuracy_table(out["forecast_mae_usd_per_mwh"])):
         assert table.count("\n") >= 2 and "nan" not in table
+
+
+# ------------------------------------------------------- strategy upgrades
+def test_da_anchored_forecast_is_causal_and_falls_back_to_the_day_ahead_price():
+    from rtcb_gym.forecast import DAAnchoredForecaster
+
+    rt, da = DATA["rt"], DATA["da"]
+    cutoff, t = _ts("2026-01-26", 0), _ts("2026-01-28", 12)
+    a = DAAnchoredForecaster(rt, da)
+    assert a.robust and a.refit(cutoff, min_days=7)
+    rt2 = rt.copy()
+    rt2.loc[rt2["interval_start_utc"] >= t, "price_usd_per_mwh"] += 500.0
+    b = DAAnchoredForecaster(rt2, da)
+    assert b.refit(cutoff, min_days=7)
+    np.testing.assert_array_equal(a.predict(t, 40), b.predict(t, 40))
+    # far ahead the forecast is the day-ahead price plus a small average spread
+    i = a._index(t)
+    far = a.predict(t, 40)[32:] - a._da[i + 32 : i + 40]
+    assert np.abs(far).max() < 10
+    assert set(a.coefficients()["h32-95"]) == {"intercept", "spread_last", "spread_1h"}
+
+
+def test_planning_hurdle_trades_less_and_settles_at_the_true_wear_cost():
+    from rtcb_gym import RTCBEnv
+    from rtcb_gym.baselines import ForecastMPC
+    from rtcb_gym.evaluation import run_policy
+
+    env = RTCBEnv(DATA["rt"], BatteryParams(), sample="sequential")
+    days = env.days[10:15]
+    plain = run_policy(env, ForecastMPC(BatteryParams(), env.obs_layout), days)
+    policy = ForecastMPC(BatteryParams(), env.obs_layout, hurdle_usd_per_mwh=30.0)
+    hurdle = run_policy(env, policy, days)
+    assert hurdle.storage_discharge_mwh < plain.storage_discharge_mwh
+    # the hurdle exists only in the plan; the market charges the battery's own wear cost
+    assert policy.plan_params.degradation_cost_usd_per_mwh == 32.0
+    assert env.battery_params.degradation_cost_usd_per_mwh == 2.0
+    with pytest.raises(ValueError):
+        ForecastMPC(BatteryParams(), env.obs_layout, hurdle_usd_per_mwh=-1.0)
+
+
+def test_risk_constrained_bid_obeys_its_limit_and_the_battery():
+    from rtcb_gym.baselines.risk import solve_risk_constrained
+
+    rng = np.random.default_rng(0)
+    # selling hour 19 day-ahead pays on average, but loses badly in a few scenarios
+    s = rng.normal(0.0, 5.0, (30, 24))
+    s[:, 19] += 40.0
+    s[:3, 19] -= 2000.0
+    p = BatteryParams()
+    free, _, free_info = solve_risk_constrained(s, None, p, 0.0, None)
+    tight, _, tight_info = solve_risk_constrained(s, None, p, 0.0, 1000.0)
+    assert free_info["expected_usd"] >= tight_info["expected_usd"] - 1e-6
+    assert tight_info["cvar_loss_usd"] <= 1000.0 + 1e-3
+    assert np.abs(tight).sum() <= np.abs(free).sum() + 1e-6
+    from rtcb_gym.day_ahead import feasible_day_ahead
+    award, clipped, _ = feasible_day_ahead(free, p, 0.0)
+    assert clipped == 0 and np.allclose(award, free, atol=1e-5)  # the market accepts it as is
+    # with ECRS: no reserve while charging, reserve needs stored energy
+    q = np.full((30, 24), 3.0)
+    e, a, _ = solve_risk_constrained(s, q, p, 0.0, None)
+    assert np.all(a[e < -1e-6] < 1e-6) and a[0] < 1e-6
+
+
+def test_hourly_spreads_use_complete_days_only():
+    from rtcb_gym.baselines.risk import hourly_spreads
+
+    rt = pd.Series(DATA["rt"]["price_usd_per_mwh"].to_numpy(), index=pd.DatetimeIndex(DATA["rt"]["interval_start_utc"]))
+    da = pd.Series(DATA["da"]["price_usd_per_mwh"].to_numpy(), index=pd.DatetimeIndex(DATA["da"]["interval_start_utc"]))
+    day = dt.date(2026, 1, 20)
+    out = hourly_spreads(da, rt, "US/Central", [day, dt.date(2027, 1, 1)])
+    assert list(out) == [day] and out[day].shape == (24,)
+    lo, _ = __import__("rtcb_gym.data.clean", fromlist=["x"]).operating_day_bounds_utc(day)
+    expected = da[lo] - rt[lo : lo + pd.Timedelta(minutes=45)].mean()
+    assert out[day][0] == pytest.approx(expected)
