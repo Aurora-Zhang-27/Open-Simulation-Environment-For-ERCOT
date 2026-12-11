@@ -146,6 +146,37 @@ def top_days_share(daily: list[float] | np.ndarray, k: int = 5) -> float:
     return float(x[:k].sum() / total) if total > 0 else float("nan")
 
 
+def risk_metrics(daily: list[float] | np.ndarray, degradation_cost_usd: float = 0.0,
+                 tail: float = 0.05) -> dict[str, float]:
+    """What a trading desk asks besides the average, from revenue per day.
+
+    ``worst_day_usd``            the single worst day
+    ``cvar_5pct_usd``            mean of the worst ``tail`` share of days (expected shortfall)
+    ``daily_std_usd``            standard deviation of daily revenue
+    ``losing_days_share``        share of days with negative revenue
+    ``max_drawdown_usd``         largest fall of cumulative revenue from a previous high
+    ``mean_over_std``            mean / std of daily revenue (a daily Sharpe-like ratio, no risk-free rate)
+    ``degradation_cost_usd``     battery wear charged over the period (already netted out of revenue)
+    """
+    x = np.asarray(daily, dtype=np.float64)
+    if not len(x):
+        return {}
+    k = max(1, int(np.ceil(tail * len(x))))
+    cumulative = np.cumsum(x)
+    drawdown = np.maximum.accumulate(np.maximum(cumulative, 0.0)) - cumulative
+    std = float(x.std(ddof=1)) if len(x) > 1 else 0.0
+    return {
+        "mean_day_usd": float(x.mean()),
+        "worst_day_usd": float(x.min()),
+        "cvar_5pct_usd": float(np.sort(x)[:k].mean()),
+        "daily_std_usd": std,
+        "losing_days_share": float((x < 0).mean()),
+        "max_drawdown_usd": float(drawdown.max()),
+        "mean_over_std": float(x.mean() / std) if std > 0 else float("nan"),
+        "degradation_cost_usd": float(degradation_cost_usd),
+    }
+
+
 def parse_splits(splits_cfg: dict[str, list[str]]) -> dict[str, tuple[dt.date, dt.date]]:
     """Validate the time-based split: ordered, non-overlapping, post-RTC+B."""
     out = {}

@@ -1,0 +1,5 @@
+# configs/full_year.yaml at the Houston hub.
+extends: full_year.yaml
+
+market:
+  location: HB_HOUSTON

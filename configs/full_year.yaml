@@ -1,0 +1,33 @@
+# One year after the RTC+B go-live, evaluated walk-forward.
+#   python scripts/download_data.py --config configs/full_year.yaml
+#   python scripts/run_full_year.py --config configs/full_year.yaml
+#
+# Every strategy is scored on every day after a two-week warm-up, using only
+# what was known before that day. There is no separate training period:
+# anything fitted (the price forecaster, the rolling thresholds) is refitted
+# on the history up to the day it is used.
+extends: default.yaml
+
+market:
+  end_date: "2026-11-30"
+
+data:
+  # kept apart from data/processed, which holds the 2025-12-05 .. 2026-10-24
+  # data behind the v0.2 - v0.5 results
+  processed_dir: data/processed/through_2026-11-30
+  expected_sha256: null
+
+day_ahead:
+  expected_sha256: null
+
+walk_forward:
+  warmup_days: 14                 # 2025-12-05 .. 2025-12-18: history only, not scored
+  forecast:
+    refit_days: 7                 # refit the price forecaster every week on all history so far
+    min_days: 7                   # persistence until 7 days of training data exist
+  rolling_threshold:
+    # fixed in advance, not tuned: tuning on the scored year would look ahead
+    low_quantile: 0.25
+    high_quantile: 0.75
+    window_days: 30
+    min_window_days: 7
