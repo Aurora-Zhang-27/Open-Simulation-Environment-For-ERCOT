@@ -76,6 +76,12 @@ model; no language model has been scored yet.
 
 ## Status
 
+**v0.6.0**: one year, walk-forward. Every strategy scored on 339 days
+(2025-12-19 to 2026-11-30) using only the past; a learned real-time price
+forecast with rolling optimisation; risk metrics (worst day, expected
+shortfall, volatility, drawdown, battery wear); a one-page
+[report](docs/report.md).
+
 **v0.5.0**: a benchmark layer on top of the environment: five named
 tasks, one way to plug in any agent, a text interface for language models,
 synthetic prices for development without data, and scorecards
@@ -113,7 +119,33 @@ five-minute SCED price export; v0.2.0 the day-ahead market.
   - The [4 missing real-time intervals](#missing-intervals) have not been
     checked against ERCOT's own archive.
 
-## Results
+<!-- FULL_YEAR_START -->
+## Results: one year
+
+HB_WEST, 2025-12-19 to 2026-11-30: 339 days, every day after a two-week warm-up following the RTC+B go-live (2025-12-05). A 100 MW / 200 MWh battery (85% round-trip, $2/MWh wear) bids hourly in the day-ahead market and dispatches every 15 minutes in real time. Walk-forward: each strategy uses only what was public before the day it trades, and anything it fits is refitted on that history; no parameter is tuned on the scored days. [One-page report](docs/report.md).
+
+| Strategy | Revenue (USD) | Capture rate (95% CI) | Worst day | Worst 5% of days, mean | Daily std | Losing days | Battery wear | Cycles/day |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Perfect foresight (DA + RT) | 9,274k | 100.0% | 4k | 6k | 43k | 0% | 448k | 1.63 |
+| Perfect foresight (RT only) | 4,436k | 47.8% (45–50) | 340 | 1k | 21k | 0% | 448k | 1.63 |
+| DA schedule + forecast MPC | 2,319k | 25.0% (16–34) | -243k | -25k | 19k | 9% | 302k | 1.11 |
+| DA schedule, delivered | 2,048k | 22.1% (16–28) | -241k | -17k | 18k | 7% | 369k | 1.35 |
+| Forecast + MPC (learned forecast) | 2,275k | 24.5% (19–30) | -39k | -5k | 11k | 9% | 302k | 1.11 |
+| MPC on DA prices | 2,474k | 26.7% (23–31) | -12k | -3k | 12k | 8% | 369k | 1.35 |
+| Forecast + MPC (persistence) | 1,425k | 15.4% (11–20) | -31k | -11k | 10k | 23% | 448k | 1.63 |
+| Rolling threshold (30 d) | 913k | 9.8% (7–13) | -6k | -4k | 6k | 21% | 148k | 0.39 |
+
+Capture rate against perfect foresight (day-ahead + real time), with a 95% interval over days. Risk columns in USD per day; battery wear is already netted out of revenue.
+
+<!-- FULL_YEAR_END -->
+
+## Earlier results (59-day test split)
+
+The tables below are from v0.2 to v0.5: validation 2026-07-01 .. 08-24 and
+test 2026-08-25 .. 10-24, with parameters tuned on December to June. The
+one-year walk-forward above supersedes them as the headline; they are kept
+because the settings they cover (cross-day, battery duration, ECRS, offer
+curves) are not in it.
 
 Validation 2026-07-01 .. 2026-08-24, test 2026-08-25 .. 2026-10-24. Battery:
 100 MW / 200 MWh, 85% round-trip efficiency, $2/MWh degradation cost; every
@@ -455,6 +487,16 @@ python scripts/summarize_results.py                           # the first two ta
 python scripts/run_market.py                                  # five-minute energy + ECRS (HB_WEST)
 ```
 
+The one-year walk-forward results and the report (about 25 minutes per hub):
+
+```bash
+python scripts/download_data.py --config configs/full_year.yaml
+python scripts/download_data.py --config configs/full_year_hb_houston.yaml
+python scripts/run_full_year.py --config configs/full_year.yaml
+python scripts/run_full_year.py --config configs/full_year_hb_houston.yaml
+python scripts/make_report.py
+```
+
 `run_baselines.py` prints the data hashes and the tables, and writes
 `real_time`, `two_settlement`, `cross_day` and `sensitivity` (`.md` and
 `.json`) under `results/<hub>/`. It takes about 25 minutes per hub on four
@@ -725,6 +767,8 @@ rtcb_gym/settlement.py        money: real-time only and two-settlement
 rtcb_gym/day_ahead.py         day-ahead timeline, context, bids, clearing and clipping
 rtcb_gym/env.py               Gymnasium environment (all options)
 rtcb_gym/wrappers.py          observation scaling for learning agents
+rtcb_gym/forecast.py          walk-forward real-time price forecast and its MPC
+rtcb_gym/walk_forward.py      the one-year evaluation; rtcb_gym/report.py its tables
 rtcb_gym/benchmark.py         tasks, task spec, evaluate, scorecard, leaderboard
 rtcb_gym/evaluate.py          command line: python -m rtcb_gym.evaluate
 rtcb_gym/text.py              text interface for language-model agents

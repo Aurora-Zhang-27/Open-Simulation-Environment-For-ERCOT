@@ -7,8 +7,8 @@ import math
 from pathlib import Path
 from typing import Any
 
-HEADLINE = ("DA schedule + forecast MPC", "Forecast + MPC (learned forecast)", "DA schedule, delivered",
-            "Forecast + MPC (persistence)")
+HEADLINE = ("DA schedule + forecast MPC", "Forecast + MPC (learned forecast)", "MPC on DA prices",
+            "DA schedule, delivered", "Forecast + MPC (persistence)")
 README_START, README_END = "<!-- FULL_YEAR_START -->", "<!-- FULL_YEAR_END -->"
 
 

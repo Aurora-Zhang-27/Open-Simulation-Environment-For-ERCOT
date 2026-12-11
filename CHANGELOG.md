@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0 (2026-12-11)
+
+One year, walk-forward ([report](docs/report.md)).
+
+- Data through 2026-11-30 (`configs/full_year*.yaml`, checksums recorded);
+  the earlier data's four published checksums matched on a third download.
+- `rtcb_gym/forecast.py`: a real-time price forecast refitted weekly on
+  only what was public, and rolling optimisation on it.
+- `rtcb_gym/walk_forward.py`: every strategy on 339 days after a two-week
+  warm-up, nothing tuned on the scored days; capture by month and forecast
+  accuracy.
+- `risk_metrics`: worst day, expected shortfall of the worst 5% of days,
+  volatility, losing days, max drawdown, battery wear.
+- `docs/report.md` and the README results table, generated from the
+  result files (`scripts/make_report.py`).
+
 ## 0.5.0 (2026-11-15)
 
 A benchmark layer, so any agent can be scored the same way
