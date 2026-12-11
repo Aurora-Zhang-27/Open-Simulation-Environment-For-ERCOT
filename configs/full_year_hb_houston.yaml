@@ -3,3 +3,9 @@ extends: full_year.yaml
 
 market:
   location: HB_HOUSTON
+
+data:
+  expected_sha256: ddf50d9d6131be76eca8cf2403f84ffe7787df4ca4114ddba6986c70b8af9d9f  # HB_HOUSTON, 2025-12-05 .. 2026-11-30
+
+day_ahead:
+  expected_sha256: 957761361a5823076f7eb0b81911433541ae782b8f33a8f47426aa2f8a9d3dcb  # HB_HOUSTON day-ahead, 2025-12-05 .. 2026-11-30

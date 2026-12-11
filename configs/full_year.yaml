@@ -15,10 +15,10 @@ data:
   # kept apart from data/processed, which holds the 2025-12-05 .. 2026-10-24
   # data behind the v0.2 - v0.5 results
   processed_dir: data/processed/through_2026-11-30
-  expected_sha256: null
+  expected_sha256: 2df98f46b167456e4127665a5e75781238cd866e79e26413eb73fc3507f0fd06  # HB_WEST, 2025-12-05 .. 2026-11-30
 
 day_ahead:
-  expected_sha256: null
+  expected_sha256: bf0b36f0be5ee9535c6ba3d66757dafc26b9d07b190788b53f70b94e93548286  # HB_WEST day-ahead, 2025-12-05 .. 2026-11-30
 
 walk_forward:
   warmup_days: 14                 # 2025-12-05 .. 2025-12-18: history only, not scored
