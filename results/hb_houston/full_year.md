@@ -14,6 +14,7 @@ SHA-256 of the cleaned data:
 | DA schedule + forecast MPC | 1,909k | 25.2% (21–30) | -54k | -7k | 11k | 9% | 277k | 1.02 |
 | DA schedule, delivered | 1,620k | 21.4% (18–25) | -65k | -6k | 11k | 9% | 336k | 1.23 |
 | Forecast + MPC (learned forecast) | 1,695k | 22.4% (18–27) | -5k | -2k | 9k | 10% | 277k | 1.02 |
+| Forecast + MPC (DA-anchored) | 1,664k | 22.0% (18–26) | -15k | -1k | 8k | 7% | 247k | 0.91 |
 | MPC on DA prices | 1,685k | 22.3% (19–26) | -5k | -2k | 9k | 13% | 335k | 1.23 |
 | Forecast + MPC (persistence) | 1,005k | 13.3% (10–18) | -20k | -8k | 8k | 29% | 433k | 1.59 |
 | Rolling threshold (30 d) | 476k | 6.3% (5–8) | -6k | -5k | 4k | 25% | 202k | 0.63 |
