@@ -28,8 +28,8 @@ def ci(r: dict) -> str:
 
 def vs(r: dict, key: str, window: str) -> str:
     v = r.get(key, {}).get(window)
-    if not v:
-        return ""
+    if not v or v["difference_usd"] == 0 and v["ci95_usd"] == [0.0, 0.0]:
+        return "—"
     lo, hi = v["ci95_usd"]
     mark = " ✓" if v["established"] else ""
     return f"{k(v['difference_usd'])} ({k(lo)} to {k(hi)}){mark}"
