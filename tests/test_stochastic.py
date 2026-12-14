@@ -62,3 +62,23 @@ def test_scenario_mpc_runs_and_respects_the_battery(centre):
     assert policy.days_without_scenarios == 0
     base = run_policy(env, DayAheadForecastMPC(P, env.obs_layout), days)
     assert np.isfinite(r.revenue_usd) and np.isfinite(base.revenue_usd)
+
+
+def test_regime_scenarios_pick_similar_finished_days():
+    from rtcb_gym.stochastic import RegimeScenarioMPC, day_library
+
+    lib = day_library(DATA["rt"], DATA["da"])
+    assert len(lib[0]) >= 40 and lib[1].shape[1] == 96 and lib[2].shape[1] == 24
+    env = RTCBEnv(DATA["rt"], P, sample="sequential", da_prices=DATA["da"])
+    for similarity in ("level", "profile"):
+        policy = RegimeScenarioMPC(DATA["rt"], DATA["da"], P, env.obs_layout, library=lib, similarity=similarity, k=5)
+        day = env.days[20]
+        r = run_policy(env, policy, [day])
+        assert r.n_clipped == 0 and len(policy._spreads) == 5
+        picked = policy.picked[-1]
+        assert all(dt.date.fromisoformat(d) < day for d in picked["nearest"])  # finished days only
+    # a day just like an earlier one picks that one first
+    profiles = lib[2]
+    j = 10
+    feats = RegimeScenarioMPC._features(policy, profiles)
+    assert np.argmin(((feats - feats[j]) ** 2).sum(axis=1)) == j

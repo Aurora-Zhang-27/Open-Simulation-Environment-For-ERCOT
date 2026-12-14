@@ -188,3 +188,83 @@ class ScenarioMPC(Policy):
         self._k += 1
         self._step += 1
         return np.array([min(max(power / self.params.power_mw, -1.0), 1.0)])
+
+
+def day_library(rt: pd.DataFrame | pd.Series, da: pd.DataFrame | pd.Series, tz: str = ERCOT_TZ
+                ) -> tuple[list[dt.date], np.ndarray, np.ndarray]:
+    """Every complete 96-interval day in the history: its date, RT minus DA
+    spread path (96) and day-ahead profile (24, local hours)."""
+    def series(x):
+        if isinstance(x, pd.DataFrame):
+            x = pd.Series(x["price_usd_per_mwh"].to_numpy(dtype=float), index=pd.DatetimeIndex(x["interval_start_utc"]))
+        return pd.Series(x.to_numpy(dtype=float), index=pd.DatetimeIndex(x.index).tz_convert("UTC").as_unit("ns"))
+
+    r, a = series(rt), series(da)
+    local = r.index.tz_convert(tz)
+    hours = pd.DatetimeIndex((r.index.asi8 // DA_INTERVAL.value) * DA_INTERVAL.value, tz="UTC")
+    a_rt = a.reindex(hours).to_numpy()
+    days, spreads, profiles = [], [], []
+    frame = pd.DataFrame({"day": np.array(local.date), "rt": r.to_numpy(), "da": a_rt})
+    for day, g in frame.groupby("day", sort=True):
+        if len(g) != DAY or g["da"].isna().any():
+            continue
+        days.append(day)
+        spreads.append((g["rt"] - g["da"]).to_numpy())
+        profiles.append(g["da"].to_numpy()[::4])
+    return days, np.array(spreads), np.array(profiles)
+
+
+def _transform(x: np.ndarray) -> np.ndarray:
+    # compresses scarcity prices so that 2,000 and 3,000 USD/MWh are "both stressed"
+    return np.arcsinh(np.asarray(x, dtype=float) / 50.0)
+
+
+class RegimeScenarioMPC(ScenarioMPC):
+    """:class:`ScenarioMPC` whose scenarios are the spread paths of the past
+    days whose day-ahead prices looked most like today's.
+
+    ``similarity="level"`` compares the day-ahead mean and peak,
+    ``"profile"`` the whole 24-hour day-ahead curve (both after an arcsinh
+    transform that compresses scarcity prices). The ``k`` nearest finished
+    days before today are the scenarios. ``library`` is the history to draw
+    from (post-RTC+B only, or with earlier years); today's day-ahead prices
+    come from the observation, published the afternoon before.
+    """
+
+    def __init__(self, rt: pd.DataFrame, da: pd.DataFrame, params: BatteryParams, obs_layout: dict[str, slice],
+                 library: tuple[list[dt.date], np.ndarray, np.ndarray], similarity: str = "level", k: int = 20,
+                 **kw: Any) -> None:
+        super().__init__(rt, da, params, obs_layout, centre="da", **kw)
+        if similarity not in ("level", "profile"):
+            raise ValueError("similarity must be 'level' or 'profile'")
+        self.lib_days = np.array(library[0])
+        self.lib_spreads, self.lib_profiles = library[1], library[2]
+        self.similarity, self.k = similarity, int(k)
+        self.name = f"Regime scenario MPC ({similarity}, k={k})"
+        self.picked: list[dict[str, Any]] = []
+
+    def _features(self, profile: np.ndarray) -> np.ndarray:
+        z = _transform(profile)
+        if self.similarity == "profile":
+            return z
+        return np.column_stack([z.mean(axis=-1), z.max(axis=-1)]) if z.ndim == 2 else np.array([z.mean(), z.max()])
+
+    def reset(self, obs: np.ndarray, info: dict[str, Any]) -> None:
+        super().reset(obs, info)  # day bookkeeping; its 30-day scenarios are replaced below
+        day = dt.date.fromisoformat(info["operating_day"])
+        lo, hi = operating_day_bounds_utc(day, self.tz)
+        if int((hi - lo) / INTERVAL) != DAY:
+            self._spreads = np.zeros((0, DAY))
+            return
+        today = np.asarray(obs[self.layout["da_price_ahead"]][:DAY:4], dtype=float)  # published day-ahead, hourly
+        past = self.lib_days < day
+        if past.sum() < self.k:
+            self._spreads = np.zeros((0, DAY))
+            self.days_without_scenarios += 1
+            return
+        cand = self._features(self.lib_profiles[past])
+        dist = np.sqrt(((cand - self._features(today)) ** 2).reshape(len(cand), -1).sum(axis=1))
+        idx = np.argsort(dist, kind="stable")[: self.k]
+        self._spreads = self.lib_spreads[past][idx]
+        self.picked.append({"day": str(day), "nearest": [str(d) for d in self.lib_days[past][idx[:3]]],
+                            "pre_rtcb_share": float((self.lib_days[past][idx] < dt.date(2025, 12, 5)).mean())})
