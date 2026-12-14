@@ -108,6 +108,7 @@ def fetch_spp(
     sleep_sec: float = 2.0,
     force: bool = False,
     log: Callable[[str], None] = print,
+    allow_pre_rtcb: bool = False,
 ) -> pd.DataFrame:
     """Return raw prices for ``location`` over operating days start..end.
 
@@ -116,7 +117,8 @@ def fetch_spp(
     are :data:`rtcb_gym.data.clean.RAW_COLUMNS`; pass the result to
     :func:`rtcb_gym.data.clean.clean_prices`.
     """
-    check_post_rtcb(start_date)
+    if not allow_pre_rtcb:  # only for forecaster training data (scripts/download_history.py)
+        check_post_rtcb(start_date)
     cache_dir = Path(raw_dir) / "gridstatusio" / dataset / location
     cache_dir.mkdir(parents=True, exist_ok=True)
 

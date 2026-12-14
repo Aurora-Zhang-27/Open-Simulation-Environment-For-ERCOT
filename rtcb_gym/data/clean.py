@@ -133,13 +133,16 @@ def clean_prices(
     market: str = "REAL_TIME_15_MIN",
     tz: str = ERCOT_TZ,
     interval: pd.Timedelta = INTERVAL,
+    allow_pre_rtcb: bool = False,
 ) -> tuple[pd.DataFrame, CleanReport]:
     """Return (clean_df, report). ``raw`` must have :data:`RAW_COLUMNS`.
 
     ``interval`` is the market's interval length: 15 minutes for real-time
     prices (default), :data:`DA_INTERVAL` (1 hour) for day-ahead prices.
+    ``allow_pre_rtcb`` lets earlier data through, for forecaster training
+    only (scripts/download_history.py); never pass it for episode data.
     """
-    start = check_post_rtcb(start_date)
+    start = to_date(start_date) if allow_pre_rtcb else check_post_rtcb(start_date)
     end = to_date(end_date)
     if end < start:
         raise ValueError(f"end_date {end} is before start_date {start}")

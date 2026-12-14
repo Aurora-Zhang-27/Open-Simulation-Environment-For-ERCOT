@@ -68,6 +68,7 @@ class WalkForwardForecaster:
     clip_quantiles: tuple[float, float] = (0.005, 0.995)
     decision_stride: int = 4  # training decision times: every hour
     robust: bool = False  # Huber loss instead of least squares
+    train_window_days: int | None = None  # train on the last N days before each cutoff only (None: all)
     clip_features: bool = False  # clip features to their training 1% .. 99% range
     coef: dict[tuple[int, int], np.ndarray] = field(default_factory=dict, init=False)
     feature_bounds: tuple[np.ndarray, np.ndarray] | None = field(default=None, init=False)
@@ -135,6 +136,9 @@ class WalkForwardForecaster:
         cutoff_ns = pd.Timestamp(cutoff).as_unit("ns").value
         first = WEEK + 4  # the first decision time with a 7-day lag
         last = int(np.searchsorted(self._ns, cutoff_ns))
+        if self.train_window_days is not None:
+            window_start = cutoff_ns - self.train_window_days * DAY * INTERVAL.value
+            first = max(first, int(np.searchsorted(self._ns, window_start)))
         n_days = (last - first) // DAY
         if n_days < min_days:
             return False
