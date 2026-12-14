@@ -1,0 +1,639 @@
+{
+  "hub": "HB_WEST",
+  "scored_days": 339,
+  "held_out_days": 251,
+  "da_rt_bound_usd": 9273968.527718557,
+  "days_without_scenarios": {
+    "Scenario MPC (DA-centred)": 3,
+    "Scenario MPC (DA-anchored forecast)": 3
+  },
+  "consistency": {
+    "published_mpc_on_da_usd": 2474123.7037704047,
+    "rerun_usd": 2474123.703770406
+  },
+  "results": {
+    "perfect foresight (RT only)": {
+      "revenue_usd": 4435820.814332252,
+      "capture_rt_only": 1.0,
+      "capture_rt_only_ci95": [
+        1.0,
+        1.0
+      ],
+      "capture_da_rt": 0.478308806103258,
+      "cycles_per_day": 1.6270909567016987,
+      "mean_day_usd": 13085.017151422573,
+      "worst_day_usd": 340.2352941176464,
+      "cvar_5pct_usd": 1250.9776230106456,
+      "daily_std_usd": 20583.085726161047,
+      "losing_days_share": 0.0,
+      "max_drawdown_usd": 0.0,
+      "mean_over_std": 0.6357169826481144,
+      "degradation_cost_usd": 0.0,
+      "revenue_ci95_usd": [
+        3567179.1068967315,
+        5475823.351854085
+      ],
+      "held_out": {
+        "capture_rt_only": 1.0,
+        "capture_rt_only_ci95": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "MPC on DA prices": {
+      "revenue_usd": 2474123.703770406,
+      "capture_rt_only": 0.5577600645581643,
+      "capture_rt_only_ci95": [
+        0.49922834020763207,
+        0.6168133272153113
+      ],
+      "capture_da_rt": 0.2667815505708917,
+      "cycles_per_day": 1.3489328194837547,
+      "mean_day_usd": 7298.300011122144,
+      "worst_day_usd": -11851.60660983517,
+      "cvar_5pct_usd": -3467.378145667859,
+      "daily_std_usd": 11955.725709967763,
+      "losing_days_share": 0.07669616519174041,
+      "max_drawdown_usd": 14040.018242104386,
+      "mean_over_std": 0.6104439151725757,
+      "degradation_cost_usd": 0.0,
+      "revenue_ci95_usd": [
+        2018941.3075922714,
+        3015839.3667676593
+      ],
+      "held_out": {
+        "capture_rt_only": 0.5768469837936396,
+        "capture_rt_only_ci95": [
+          0.522841629482236,
+          0.628541583003634
+        ]
+      },
+      "loss": {
+        "gap_usd": 1961697.1105618458,
+        "share_top5pct_price_intervals": 0.847893185792842,
+        "share_top1pct_price_intervals": 0.5685106051640496,
+        "share_peak_hours": 0.23801515407802928,
+        "peak_hours_local": "16:00-21:00",
+        "share_top10pct_days": 0.5459012249288574,
+        "worst_gap_days": {
+          "2026-01-25": 126472.59869368504,
+          "2026-03-23": 83902.24132640049,
+          "2026-01-31": 67066.591773697,
+          "2026-11-11": 61018.850552876116,
+          "2026-04-24": 53227.15736834188
+        },
+        "gap_by_local_hour_usd": {
+          "0": 3205.94232842596,
+          "1": 47237.018652931176,
+          "2": 111531.84799884683,
+          "3": -37336.014713505385,
+          "4": -17945.394438404535,
+          "5": -21550.28144521671,
+          "6": 106561.21824564922,
+          "7": 120375.00990706547,
+          "8": 71458.60198657354,
+          "9": 120668.04764923574,
+          "10": 70756.76635527075,
+          "11": -14068.056155391154,
+          "12": 91697.06576073714,
+          "13": 89128.82033232827,
+          "14": 125375.82441032758,
+          "15": 76094.28953959674,
+          "16": 78169.244872003,
+          "17": 154950.82539886655,
+          "18": 139346.5170487679,
+          "19": -129585.82812327577,
+          "20": 224032.88082844086,
+          "21": 398059.07374621276,
+          "22": 47628.29868302477,
+          "23": 105905.39169333514
+        }
+      },
+      "vs_MPC_on_DA_prices": {
+        "year": {
+          "difference_usd": 0.0,
+          "ci95_usd": [
+            0.0,
+            0.0
+          ],
+          "days": 339,
+          "established": false,
+          "share_of_days_better": 0.0
+        },
+        "held_out": {
+          "difference_usd": 0.0,
+          "ci95_usd": [
+            0.0,
+            0.0
+          ],
+          "days": 251,
+          "established": false,
+          "share_of_days_better": 0.0
+        }
+      },
+      "stress_day_usd": -11851.606609835166
+    },
+    "Scenario MPC (DA-centred)": {
+      "revenue_usd": 2132922.182961319,
+      "capture_rt_only": 0.4808404740042231,
+      "capture_rt_only_ci95": [
+        0.3828582529930262,
+        0.5731082306342712
+      ],
+      "capture_da_rt": 0.2299902330470846,
+      "cycles_per_day": 1.7066585742654214,
+      "mean_day_usd": 6291.805849443421,
+      "worst_day_usd": -15100.08159330845,
+      "cvar_5pct_usd": -7164.011006721085,
+      "daily_std_usd": 12571.796211089213,
+      "losing_days_share": 0.17404129793510326,
+      "max_drawdown_usd": 98257.83392557484,
+      "mean_over_std": 0.5004699204313862,
+      "degradation_cost_usd": 0.0,
+      "revenue_ci95_usd": [
+        1617896.2308070909,
+        2725576.907548527
+      ],
+      "held_out": {
+        "capture_rt_only": 0.5815720570217208,
+        "capture_rt_only_ci95": [
+          0.5193232426007826,
+          0.6366328806041902
+        ]
+      },
+      "loss": {
+        "gap_usd": 2302898.631370933,
+        "share_top5pct_price_intervals": 0.6779248179046575,
+        "share_top1pct_price_intervals": 0.4513690508669927,
+        "share_peak_hours": 0.32484784180749365,
+        "peak_hours_local": "16:00-21:00",
+        "share_top10pct_days": 0.48853610460758484,
+        "worst_gap_days": {
+          "2026-01-28": 159352.1560102098,
+          "2026-01-25": 123980.11414792876,
+          "2026-03-23": 82809.04290878266,
+          "2026-01-31": 61163.75105097816,
+          "2026-01-26": 50701.816084543294
+        },
+        "gap_by_local_hour_usd": {
+          "0": 65068.35667564244,
+          "1": -70881.84693441761,
+          "2": 56273.99449034944,
+          "3": -12850.372752429104,
+          "4": 7705.082984033086,
+          "5": 98240.92754221465,
+          "6": 192149.6167815997,
+          "7": 205471.15723221176,
+          "8": 93077.82618447643,
+          "9": 49088.21173753352,
+          "10": 20224.485808113976,
+          "11": -1385.79900829759,
+          "12": 88262.48776380943,
+          "13": 88925.58807843951,
+          "14": 88025.76133749218,
+          "15": 86549.91996777417,
+          "16": 79393.63153833454,
+          "17": 145911.69493482728,
+          "18": 248976.00420638136,
+          "19": 88039.17833068548,
+          "20": 185771.14129204984,
+          "21": 232406.8579015819,
+          "22": 183843.05130842733,
+          "23": 84611.67397009903
+        }
+      },
+      "vs_MPC_on_DA_prices": {
+        "year": {
+          "difference_usd": -341201.52080908685,
+          "ci95_usd": [
+            -671737.7962574718,
+            -80405.07872164396
+          ],
+          "days": 339,
+          "established": true,
+          "share_of_days_better": 0.3687315634218289
+        },
+        "held_out": {
+          "difference_usd": 14825.15336399879,
+          "ci95_usd": [
+            -73733.86421249091,
+            118400.51188509847
+          ],
+          "days": 251,
+          "established": false,
+          "share_of_days_better": 0.4063745019920319
+        }
+      },
+      "stress_day_usd": -10671.969044128065
+    },
+    "Scenario MPC (DA-anchored forecast)": {
+      "revenue_usd": 2194368.606649149,
+      "capture_rt_only": 0.4946927972291142,
+      "capture_rt_only_ci95": [
+        0.404185514119976,
+        0.5811873554408624
+      ],
+      "capture_da_rt": 0.2366159212305387,
+      "cycles_per_day": 1.3173289881370163,
+      "mean_day_usd": 6473.063736428168,
+      "worst_day_usd": -59275.15901878823,
+      "cvar_5pct_usd": -6056.1511419272065,
+      "daily_std_usd": 11866.318393929572,
+      "losing_days_share": 0.08259587020648967,
+      "max_drawdown_usd": 59275.159018788225,
+      "mean_over_std": 0.5454989088898525,
+      "degradation_cost_usd": 0.0,
+      "revenue_ci95_usd": [
+        1770894.65808181,
+        2699655.1245998056
+      ],
+      "held_out": {
+        "capture_rt_only": 0.5536076756373954,
+        "capture_rt_only_ci95": [
+          0.49344692260475376,
+          0.6132481519185125
+        ]
+      },
+      "loss": {
+        "gap_usd": 2241452.207683103,
+        "share_top5pct_price_intervals": 0.7992645338208053,
+        "share_top1pct_price_intervals": 0.5406501302666352,
+        "share_peak_hours": 0.2780903877068146,
+        "peak_hours_local": "16:00-21:00",
+        "share_top10pct_days": 0.540979694452752,
+        "worst_gap_days": {
+          "2026-01-28": 142481.72344864585,
+          "2026-01-25": 111579.9764788075,
+          "2026-01-26": 99305.00605920346,
+          "2026-03-23": 84280.8858731519,
+          "2026-11-11": 68937.92255118403
+        },
+        "gap_by_local_hour_usd": {
+          "0": 74955.85975007773,
+          "1": -6721.742404575976,
+          "2": 11170.736187522602,
+          "3": -60814.52321800414,
+          "4": 497.14582983855087,
+          "5": 10800.668257066236,
+          "6": 210936.0166914871,
+          "7": 262320.0231658015,
+          "8": 70269.88614891366,
+          "9": 110149.63877977568,
+          "10": -1659.9473408187578,
+          "11": -45669.60451158317,
+          "12": 48838.478673015365,
+          "13": 63785.731819638364,
+          "14": 99157.0655011445,
+          "15": 111467.24881396505,
+          "16": 83230.88236079337,
+          "17": 148190.17182054478,
+          "18": 139460.40562318353,
+          "19": -125842.53668665078,
+          "20": 378287.39034301887,
+          "21": 567923.65841723,
+          "22": 94286.10999413961,
+          "23": -3566.556332420763
+        }
+      },
+      "vs_MPC_on_DA_prices": {
+        "year": {
+          "difference_usd": -279755.0971212569,
+          "ci95_usd": [
+            -570482.7481292973,
+            -71722.60243437976
+          ],
+          "days": 339,
+          "established": true,
+          "share_of_days_better": 0.3893805309734513
+        },
+        "held_out": {
+          "difference_usd": -72914.4906034528,
+          "ci95_usd": [
+            -177241.63255891955,
+            37753.92095060102
+          ],
+          "days": 251,
+          "established": false,
+          "share_of_days_better": 0.3944223107569721
+        }
+      },
+      "stress_day_usd": -59275.159018788225
+    }
+  },
+  "stress_day": "2026-01-26",
+  "stress_day_by_hour": [
+    {
+      "hour": 0,
+      "rt_price": 428.025,
+      "da_price": 1256.24,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": -100.0,
+      "Scenario MPC (DA-anchored forecast)_usd": -43002.5
+    },
+    {
+      "hour": 1,
+      "rt_price": 417.19500000000005,
+      "da_price": 957.92,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": -100.0,
+      "MPC on DA prices_usd": -41919.5,
+      "Scenario MPC (DA-centred)_mw": -100.0,
+      "Scenario MPC (DA-centred)_usd": -41919.5,
+      "Scenario MPC (DA-anchored forecast)_mw": -100.0,
+      "Scenario MPC (DA-anchored forecast)_usd": -41919.5
+    },
+    {
+      "hour": 2,
+      "rt_price": 392.40999999999997,
+      "da_price": 1159.13,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": -100.0,
+      "MPC on DA prices_usd": -39441.0,
+      "Scenario MPC (DA-centred)_mw": -100.0,
+      "Scenario MPC (DA-centred)_usd": -39441.0,
+      "Scenario MPC (DA-anchored forecast)_mw": -16.93045781865619,
+      "Scenario MPC (DA-anchored forecast)_usd": -6903.055566400689
+    },
+    {
+      "hour": 3,
+      "rt_price": 381.8175,
+      "da_price": 1229.95,
+      "perfect_foresight_mw": -50.0,
+      "perfect_foresight_usd": -18421.0,
+      "MPC on DA prices_mw": -16.93045781865619,
+      "MPC on DA prices_usd": -7188.503085223231,
+      "Scenario MPC (DA-centred)_mw": -16.93045781865619,
+      "Scenario MPC (DA-centred)_usd": -6226.175862810814,
+      "Scenario MPC (DA-anchored forecast)_mw": 0.0,
+      "Scenario MPC (DA-anchored forecast)_usd": 0.0
+    },
+    {
+      "hour": 4,
+      "rt_price": 463.05999999999995,
+      "da_price": 1452.36,
+      "perfect_foresight_mw": 41.176470588235304,
+      "perfect_foresight_usd": 23446.66176470588,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": 0.0,
+      "Scenario MPC (DA-anchored forecast)_usd": 0.0
+    },
+    {
+      "hour": 5,
+      "rt_price": 355.61,
+      "da_price": 2000.17,
+      "perfect_foresight_mw": -7.499999999999993,
+      "perfect_foresight_usd": 1768.0000000000027,
+      "MPC on DA prices_mw": 100.0,
+      "MPC on DA prices_usd": 35361.0,
+      "Scenario MPC (DA-centred)_mw": 100.0,
+      "Scenario MPC (DA-centred)_usd": 35361.0,
+      "Scenario MPC (DA-anchored forecast)_mw": 75.0,
+      "Scenario MPC (DA-anchored forecast)_usd": 27286.0
+    },
+    {
+      "hour": 6,
+      "rt_price": 292.81,
+      "da_price": 1806.23,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": -88.23529411764707,
+      "Scenario MPC (DA-anchored forecast)_usd": -26404.529411764706
+    },
+    {
+      "hour": 7,
+      "rt_price": 203.14000000000001,
+      "da_price": 1911.52,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 84.39088914585773,
+      "MPC on DA prices_usd": 16925.526925824357,
+      "Scenario MPC (DA-centred)_mw": 84.39088914585773,
+      "Scenario MPC (DA-centred)_usd": 16925.526925824357,
+      "Scenario MPC (DA-anchored forecast)_mw": 84.39088914585777,
+      "Scenario MPC (DA-anchored forecast)_usd": 16925.526925824368
+    },
+    {
+      "hour": 8,
+      "rt_price": 147.23749999999998,
+      "da_price": 1672.13,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": 99.99999999999994,
+      "Scenario MPC (DA-anchored forecast)_usd": 14523.749999999995
+    },
+    {
+      "hour": 9,
+      "rt_price": 95.0075,
+      "da_price": 513.31,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": -100.0,
+      "Scenario MPC (DA-anchored forecast)_usd": -9700.75
+    },
+    {
+      "hour": 10,
+      "rt_price": 80.235,
+      "da_price": 237.53,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": -29.390889145857734,
+      "Scenario MPC (DA-anchored forecast)_usd": -2655.9662536113033
+    },
+    {
+      "hour": 11,
+      "rt_price": 62.68,
+      "da_price": 173.58,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": -87.53956867279842,
+      "Scenario MPC (DA-anchored forecast)_usd": -5704.175559642544
+    },
+    {
+      "hour": 12,
+      "rt_price": 34.505,
+      "da_price": 173.67,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": 100.0,
+      "Scenario MPC (DA-anchored forecast)_usd": 3250.5
+    },
+    {
+      "hour": 13,
+      "rt_price": 4.48,
+      "da_price": 150.52,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": -17.647058823529473,
+      "Scenario MPC (DA-anchored forecast)_usd": -283.9411764705892
+    },
+    {
+      "hour": 14,
+      "rt_price": 0.002500000000000016,
+      "da_price": 119.36,
+      "perfect_foresight_mw": -66.93045781865614,
+      "perfect_foresight_usd": -128.55396141917788,
+      "MPC on DA prices_mw": -16.930457818656162,
+      "MPC on DA prices_usd": -28.612473713528914,
+      "Scenario MPC (DA-centred)_mw": -91.93045781865617,
+      "Scenario MPC (DA-centred)_usd": -186.6124737135289,
+      "Scenario MPC (DA-anchored forecast)_mw": -100.0,
+      "Scenario MPC (DA-anchored forecast)_usd": -200.25
+    },
+    {
+      "hour": 15,
+      "rt_price": -1.6099999999999999,
+      "da_price": 117.74,
+      "perfect_foresight_mw": -100.0,
+      "perfect_foresight_usd": -39.0,
+      "MPC on DA prices_mw": -100.0,
+      "MPC on DA prices_usd": -39.0,
+      "Scenario MPC (DA-centred)_mw": -25.000000000000014,
+      "Scenario MPC (DA-centred)_usd": -3.5000000000000067,
+      "Scenario MPC (DA-anchored forecast)_mw": 42.5,
+      "Scenario MPC (DA-anchored forecast)_usd": -164.75
+    },
+    {
+      "hour": 16,
+      "rt_price": 13.695,
+      "da_price": 94.24,
+      "perfect_foresight_mw": -50.0,
+      "perfect_foresight_usd": -58.75,
+      "MPC on DA prices_mw": -100.0,
+      "MPC on DA prices_usd": -1569.5,
+      "Scenario MPC (DA-centred)_mw": -100.0,
+      "Scenario MPC (DA-centred)_usd": -1569.4999999999995,
+      "Scenario MPC (DA-anchored forecast)_mw": -50.00000000000002,
+      "Scenario MPC (DA-anchored forecast)_usd": -58.75000000000138
+    },
+    {
+      "hour": 17,
+      "rt_price": 159.3075,
+      "da_price": 281.68,
+      "perfect_foresight_mw": 50.0,
+      "perfect_foresight_usd": 9794.75,
+      "MPC on DA prices_mw": -4.816823780254968e-14,
+      "MPC on DA prices_usd": -7.083621051242956e-12,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": 0.0,
+      "Scenario MPC (DA-anchored forecast)_usd": 0.0
+    },
+    {
+      "hour": 18,
+      "rt_price": 174.51,
+      "da_price": 378.24,
+      "perfect_foresight_mw": 75.0,
+      "perfect_foresight_usd": 13069.75,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": 0.0,
+      "Scenario MPC (DA-anchored forecast)_usd": 0.0
+    },
+    {
+      "hour": 19,
+      "rt_price": 160.47750000000002,
+      "da_price": 355.57,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": 0.0,
+      "Scenario MPC (DA-anchored forecast)_usd": 0.0
+    },
+    {
+      "hour": 20,
+      "rt_price": 168.7425,
+      "da_price": 419.95,
+      "perfect_foresight_mw": 9.39088914585778,
+      "perfect_foresight_usd": 1600.4892371285416,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": 0.0,
+      "Scenario MPC (DA-anchored forecast)_usd": 0.0
+    },
+    {
+      "hour": 21,
+      "rt_price": 175.04250000000002,
+      "da_price": 473.73,
+      "perfect_foresight_mw": 49.999999999999886,
+      "perfect_foresight_usd": 8997.49999999998,
+      "MPC on DA prices_mw": 84.39088914585776,
+      "MPC on DA prices_usd": 14405.482023277244,
+      "Scenario MPC (DA-centred)_mw": 84.39088914585778,
+      "Scenario MPC (DA-centred)_usd": 14745.292366571925,
+      "Scenario MPC (DA-anchored forecast)_mw": 84.39088914585778,
+      "Scenario MPC (DA-anchored forecast)_usd": 14405.482023277249
+    },
+    {
+      "hour": 22,
+      "rt_price": 118.425,
+      "da_price": 506.1,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 99.99999999999997,
+      "MPC on DA prices_usd": 11642.499999999996,
+      "Scenario MPC (DA-centred)_mw": 99.99999999999994,
+      "Scenario MPC (DA-centred)_usd": 11642.499999999995,
+      "Scenario MPC (DA-anchored forecast)_mw": 99.99999999999994,
+      "Scenario MPC (DA-anchored forecast)_usd": 11642.499999999995
+    },
+    {
+      "hour": 23,
+      "rt_price": 101.1075,
+      "da_price": 307.47,
+      "perfect_foresight_mw": 0.0,
+      "perfect_foresight_usd": 0.0,
+      "MPC on DA prices_mw": 0.0,
+      "MPC on DA prices_usd": 0.0,
+      "Scenario MPC (DA-centred)_mw": 0.0,
+      "Scenario MPC (DA-centred)_usd": 0.0,
+      "Scenario MPC (DA-anchored forecast)_mw": -100.0,
+      "Scenario MPC (DA-anchored forecast)_usd": -10310.75
+    }
+  ]
+}
